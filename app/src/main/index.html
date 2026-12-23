@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Наш мир</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #101820;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+h1 { color: #55e879; }
+#game {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  margin: auto;
+  background: #79b9e8;
+  border: 3px solid #fff;
+  image-rendering: pixelated;
+}
+.controls {
+  margin: 15px;
+}
+button {
+  background: #333;
+  color: white;
+  border: 2px solid #55e879;
+  border-radius: 10px;
+  padding: 15px 22px;
+  margin: 5px;
+  font-size: 20px;
+}
+</style>
+</head>
+<body>
+
+<h1>🌍 НАШ МИР</h1>
+<p>Пиксельное приключение</p>
+
+<canvas id="game" width="480" height="320"></canvas>
+
+<div class="controls">
+<button onclick="move(-1)">⬅️</button>
+<button onclick="jump()">⬆️</button>
+<button onclick="move(1)">➡️</button>
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let player = {
+  x: 220,
+  y: 220,
+  size: 25,
+  vy: 0,
+  grounded: true
+};
+
+let blocks = [];
+
+for(let i = 0; i < 20; i++) {
+  blocks.push({
+    x: i * 24,
+    y: 280,
+    color: "#4caf50"
+  });
+}
+
+function draw() {
+  ctx.clearRect(0,0,480,320);
+
+  // Небо
+  ctx.fillStyle = "#79b9e8";
+  ctx.fillRect(0,0,480,320);
+
+  // Солнце
+  ctx.fillStyle = "#ffe45c";
+  ctx.beginPath();
+  ctx.arc(400,55,25,0,Math.PI*2);
+  ctx.fill();
+
+  // Земля
+  blocks.forEach(b => {
+    ctx.fillStyle = b.color;
+    ctx.fillRect(b.x,b.y,24,40);
+    ctx.fillStyle = "#79502e";
+    ctx.fillRect(b.x,b.y+12,24,28);
+  });
+
+  // Персонаж
+  ctx.fillStyle = "#e84949";
+  ctx.fillRect(player.x,player.y,player.size,player.size);
+
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(player.x+15,player.y+5,5,5);
+
+  // Физика
+  player.vy += 0.6;
+  player.y += player.vy;
+
+  if(player.y + player.size >= 280) {
+    player.y = 280-player.size;
+    player.vy = 0;
+    player.grounded = true;
+  }
+
+  requestAnimationFrame(draw);
+}
+
+function move(dir) {
+  player.x += dir * 15;
+  player.x = Math.max(0,Math.min(455,player.x));
+}
+
+function jump() {
+  if(player.grounded) {
+    player.vy = -11;
+    player.grounded = false;
+  }
+}
+
+draw();
+</script>
+
+</body>
+</html>
